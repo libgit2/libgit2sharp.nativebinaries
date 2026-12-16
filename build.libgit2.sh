@@ -8,6 +8,11 @@ OS=`uname`
 ARCH=`uname -m`
 PACKAGEPATH="nuget.package/runtimes"
 OSXARCHITECTURE=$ARCH
+LINKER_OPTIONS=()
+
+if [[ $OS == "Linux" ]]; then
+    LINKER_OPTIONS=(-DCMAKE_SHARED_LINKER_FLAGS_INIT=-Wl,-z,relro,-z,now)
+fi
 
 if [[ $OS == "Darwin" ]]; then
     USEHTTPS="ON"
@@ -33,6 +38,7 @@ cmake -DCMAKE_BUILD_TYPE:STRING=Release \
       -DCMAKE_OSX_ARCHITECTURES=$OSXARCHITECTURE \
       -DUSE_HTTPS=$USEHTTPS \
       -DUSE_BUNDLED_ZLIB=ON \
+      "${LINKER_OPTIONS[@]}" \
       ..
 cmake --build .
 
